@@ -187,6 +187,15 @@
   .stp .hint { margin:0; font-size:13px; }
   .arr { align-self:center; color:#94a3b8; font-size:22px; }
   @media (max-width:600px) { .steps { flex-direction:column; } .arr { transform:rotate(90deg); } }
+
+  /* แบบบันทึก: ป้ายต้องกรอก/ไม่บังคับ · ตอนที่ 5 เปิดช่องตามผลคัดกรอง · ปุ่มข้อความสำเร็จรูป */
+  .req { display:inline-block; background:#fee2e2; color:#b91c1c; font-size:12px; font-weight:700; padding:1px 8px; border-radius:999px; margin-left:4px; vertical-align:2px; white-space:nowrap; }
+  .opt { display:inline-block; background:#f1f5f9; color:#64748b; font-size:12px; font-weight:600; padding:1px 8px; border-radius:999px; margin-left:4px; vertical-align:2px; white-space:nowrap; }
+  .legend { background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 12px; font-size:14px; margin-bottom:6px; }
+  .riskbox { border:1px solid #fecaca; background:#fff7f7; border-radius:10px; padding:2px 12px 12px; margin-top:10px; }
+  .chip { display:inline-block; padding:5px 12px; border:1px dashed var(--main); border-radius:999px; color:var(--main); font:inherit; font-size:14px; margin:4px 4px 0 0; background:#fff; cursor:pointer; }
+  .chip.on { background:var(--soft); border-style:solid; font-weight:600; }
+  .chip.on::before { content:'✓ '; }
   .msgdock { position:sticky; bottom:8px; z-index:5; }
   @media (max-width:600px) { #edStatus { white-space:normal; } }
   @media (max-width:640px) { .ritem { grid-template-columns:26px 1fr; } .ritem .choices { grid-column:1 / -1; } .ritem .choices label { flex:1; } .ritem .choices span { width:100%; min-width:0; } .hrow { grid-template-columns:1fr; } }
@@ -987,10 +996,10 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
 
   /* ---------- รายชื่อ (แท็บ ①) + ภาพ (แท็บ ②) ---------- */
   function stTag(s) {
-    const n = ((s.ratings || '').match(/[1-4]/g) || []).length;
+    const c = reqCount(s);
     const risk = st.canEdit && (s.screen === 'เสี่ยง' || s.screen === 'มีปัญหา');   // ผลคัดกรองเห็นเฉพาะครูที่ปรึกษาของห้อง
     if (assessDone(s)) return `<span class="sttag ${risk ? 'r' : 'd'}">✓ กรอกครบ${risk ? ' · ' + esc(s.screen) : ''}</span>`;
-    if (hasAssess(s)) return `<span class="sttag p">กรอกแล้ว ${n}/${A_N} ข้อ</span>`;
+    if (hasAssess(s)) return `<span class="sttag p">กรอกแล้ว ${c[0]}/${c[1]} ข้อ</span>`;
     return '<span class="sttag w">ยังไม่กรอก</span>';
   }
   function renderStudents() {
@@ -1248,13 +1257,60 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
   let amNo = null, amBaseAt = '', amDirty = false;
 
   function hasAssess(s) { return /[1-4]/.test(s.ratings || '') || /[12]/.test(s.health || '') || !!s.screen; }
-  function assessDone(s) { return (s.ratings || '').indexOf('0') < 0 && !!s.screen; }
+  // กรอกครบ = ตอบตอน 1–4 ครบ + ผลคัดกรอง + (เสี่ยง/มีปัญหา: เลือกการดำเนินการอย่างน้อย 1 ข้อ)
+  function assessDone(s) { const c = reqCount(s); return c[0] === c[1]; }
   function assessBtn(s) {
     const n = ((s.ratings || '').match(/[1-4]/g) || []).length;
     const done = assessDone(s), any = hasAssess(s);
     const risk = s.screen === 'เสี่ยง' || s.screen === 'มีปัญหา';
     const label = done ? '✓ แบบบันทึก' : any ? `แบบบันทึก ${n}/${A_N}` : 'แบบบันทึก';
     return `<button class="abtn ${done ? 'done' : any ? 'part' : ''} ${risk ? 'risk' : ''}" title="${risk ? 'ผลคัดกรอง: ' + esc(s.screen) : ''}" onclick="openAssess('${esc(s.no)}')">${label}</button>`;
+  }
+  /* ---------- ตอนที่ 5: เปิดช่องตามผลคัดกรอง · ข้อที่ต้องกรอก · ปุ่มข้อความสำเร็จรูป ---------- */
+  const GUIDE_CHIPS = ['รักษาพฤติกรรมที่ดีต่อไป', 'ฝึกจัดการเวลา', 'ฝึกความรับผิดชอบ', 'ฝึกจัดเก็บของให้เป็นระเบียบ', 'ส่งเสริมการช่วยเหลือเพื่อน'];
+  const isRisk = v => v === 'เสี่ยง' || v === 'มีปัญหา';
+  // ปกติ: ช่องข้อสังเกตเพิ่มเติม 1 ช่อง · เสี่ยง/มีปัญหา: 5.1 5.2 5.4 ส่งต่อ (ถ้าเคยกรอกไว้แล้ว แสดงเสมอ ข้อมูลไม่ถูกซ่อน)
+  function amScreenUI() {
+    const risk = isRisk(picked('screen'));
+    const had = $('amSaid').value.trim() || $('amRefer').value.trim() || document.querySelector('#amBody .amAct:checked');
+    const show = risk || !!had, opt = st.canEdit ? ' <span class="opt">ไม่บังคับ</span>' : '';
+    $('amRiskBox').classList.toggle('hidden', !show);
+    $('amMoreHint').classList.toggle('hidden', show);
+    $('amActReq').classList.toggle('hidden', !risk);
+    $(show ? 'amNoteSlotR' : 'amNoteSlotN').appendChild($('amNoteWrap'));
+    $('amNoteLab').innerHTML = show
+      ? '5.2 ข้อสังเกตของครู' + opt + ' <span class="hint" style="font-weight:400">(เขียนสิ่งที่เห็นจริง เช่น เข้านอนหลัง 23.00 น. เกือบทุกคืน)</span>'
+      : 'ข้อสังเกตเพิ่มเติม' + opt;
+    $('amNote').placeholder = show ? '' : (st.canEdit ? 'เช่น นักเรียนปรับตัวได้ดี (ไม่พิมพ์ในรายงาน)' : '');
+  }
+  // ข้อที่ต้องกรอกแต่ยังไม่ได้ตอบ (id ของแถว)
+  function missingIds() {
+    const ids = [], r = getRatings(), h = getHealth(), v = picked('screen');
+    for (let i = 0; i < A_N; i++) if (r[i] === '0') ids.push('ri' + i);
+    for (let k = 0; k < H_N; k++) if (h[k] === '0') ids.push('hi' + k);
+    if (!v) ids.push('amScreenBox');
+    else if (isRisk(v) && !document.querySelector('#amBody .amAct:checked')) ids.push('amActBox');
+    return ids;
+  }
+  function referMissing() { const c = document.querySelector('#amBody .amAct[value="ส่งต่อ"]'); return !!(c && c.checked && !$('amRefer').value.trim()); }
+  function jumpMissing() {
+    const ids = missingIds(); if (referMissing()) ids.push('amRefer');
+    ids.forEach(id => $(id).classList.add('miss'));
+    if (ids.length) $(ids[0]).scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  // ปุ่มข้อความสำเร็จรูป ข้อ 5.5: แตะ = เติมต่อท้าย · แตะซ้ำ = เอาออก (ข้อความที่พิมพ์เองไม่ถูกแก้)
+  function toggleChip(k) {
+    const t = GUIDE_CHIPS[k], el = $('amGuide'), v = el.value;
+    if (v.indexOf(t) >= 0) el.value = v.split(t).join('').replace(/^[\s,]+|[\s,]+$/g, '').replace(/,\s*,/g, ',');
+    else el.value = v.trim() ? v.trim() + ', ' + t : t;
+    amDirty = true; paintChips();
+  }
+  function paintChips() { document.querySelectorAll('#amChips .chip').forEach(b => b.classList.toggle('on', $('amGuide').value.indexOf(GUIDE_CHIPS[+b.dataset.k]) >= 0)); }
+  // จำนวนข้อที่ต้องกรอกของนักเรียน 1 คน: [ตอบแล้ว, ทั้งหมด]
+  function reqCount(s) {
+    const risk = isRisk(s.screen);
+    const a = ((s.ratings || '').match(/[1-4]/g) || []).length + ((s.health || '').match(/[12]/g) || []).length + (s.screen ? 1 : 0) + (risk && s.actions.length ? 1 : 0);
+    return [a, A_N + H_N + 1 + (risk ? 1 : 0)];
   }
   function radios(name, opts, cur, cls, ro) {
     return `<div class="choices" role="radiogroup">${opts.map((o, k) => {
@@ -1275,16 +1331,17 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
     $('amSub').textContent = `ชั้นมัธยมศึกษาปีที่ ${st.level}/${st.room}` + (s.sid ? ` · เลขประจำตัว ${s.sid}` : '') +
       (s.aBy ? ` · บันทึกล่าสุดโดย ${who(s.aBy)} ${s.aAt}` : ' · ยังไม่ได้บันทึก') + (ro ? ' · ดูอย่างเดียว' : '');
     const dis = ro ? 'disabled' : '';
-    let html = `<div class="grid">
-      <div><label for="amDorm">หอพัก</label><select id="amDorm" ${dis}>${dorms.map(d => `<option ${d === s.dorm ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>
-      <div><label for="amBed">ห้องนอนที่</label><input id="amBed" value="${esc(s.bedroom)}" placeholder="เช่น 205" ${dis}></div>
-      <div><label for="amHT">ครูประจำห้องนอน</label><input id="amHT" list="amHTlist" value="${esc(s.houseTeacher)}" placeholder="ชื่อ-สกุล" ${dis}>
+    const REQ = t => ro ? '' : `<span class="req">${t || 'ต้องกรอก'}</span>`, OPT = ro ? '' : '<span class="opt">ไม่บังคับ</span>';
+    let html = (ro ? '' : '<div class="legend">ช่องที่มีป้าย <span class="req">ต้องกรอก</span> ต้องตอบให้ครบจึงนับว่า "กรอกครบ" · ช่องที่มีป้าย <span class="opt">ไม่บังคับ</span> เว้นว่างได้</div>') + `<div class="grid">
+      <div><label for="amDorm">หอพัก ${OPT}</label><select id="amDorm" ${dis}>${dorms.map(d => `<option ${d === s.dorm ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>
+      <div><label for="amBed">ห้องนอนที่ ${OPT}</label><input id="amBed" value="${esc(s.bedroom)}" placeholder="เช่น 205" ${dis}></div>
+      <div><label for="amHT">ครูประจำห้องนอน ${OPT}</label><input id="amHT" list="amHTlist" value="${esc(s.houseTeacher)}" placeholder="ชื่อ-สกุล" ${dis}>
         <datalist id="amHTlist"></datalist><div class="hint" id="amHTHint"></div></div>
-      <div><label for="amDate">วันที่เยี่ยม</label><input id="amDate" type="date" value="${esc(s.visitDate || (ro ? '' : iso(today)))}" ${dis}></div>
+      <div><label for="amDate">วันที่เยี่ยม ${OPT}</label><input id="amDate" type="date" value="${esc(s.visitDate || (ro ? '' : iso(today)))}" ${dis}></div>
     </div>
     <div class="crit"><b>เกณฑ์ระดับคุณภาพ:</b> ${esc(ASSESS.CRITERIA)}</div>`;
     ASSESS.SECTIONS.forEach((sec, si) => {
-      html += `<div class="asec"><div class="asec-head"><div><h3>${esc(sec.title)}</h3><div class="hint">${esc(sec.hint)}</div></div>
+      html += `<div class="asec"><div class="asec-head"><div><h3>${esc(sec.title)} ${REQ('ต้องกรอกทุกข้อ')}</h3><div class="hint">${esc(sec.hint)}</div></div>
         ${ro ? '' : `<div class="row">
           <button class="btn light small" type="button" onclick="fillSec(${si},4)">ดีมากทุกข้อ</button>
           <button class="btn light small" type="button" onclick="fillSec(${si},3)">ดีทุกข้อ</button>
@@ -1297,26 +1354,33 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
       });
       html += '</div>';
     });
-    html += `<div class="asec"><div class="asec-head"><h3>ตอนที่ 4 สุขภาพและความเป็นอยู่</h3>
+    html += `<div class="asec"><div class="asec-head"><h3>ตอนที่ 4 สุขภาพและความเป็นอยู่ ${REQ('ต้องกรอกทุกข้อ')}</h3>
         ${ro ? '' : '<button class="btn light small" type="button" onclick="fillHealth()">ปกติทุกข้อ</button>'}</div>
       ${ASSESS.HEALTH.map((x, k) => `<div class="hrow" id="hi${k}"><div>${esc(x.label)}</div>${radios('h' + k, x.options, h[k], (o, j) => j === 1 ? 'bad' : '', ro)}</div>`).join('')}
-      <label for="amHN">ระบุเพิ่มเติม (ถ้ามี)</label><input id="amHN" value="${esc(s.healthNote)}" ${dis}></div>
+      <label for="amHN">ระบุเพิ่มเติม ${OPT}</label><input id="amHN" value="${esc(s.healthNote)}" ${dis}></div>
     <div class="asec"><div class="asec-head"><h3>ตอนที่ 5 ข้อสังเกตและการดำเนินการ</h3></div>
-      <label for="amSaid">5.1 สิ่งที่นักเรียนเล่า หรือขอความช่วยเหลือ</label><textarea id="amSaid" style="min-height:64px" ${dis}>${esc(s.said)}</textarea>
-      <label for="amNote">5.2 ข้อสังเกตของครู <span class="hint" style="font-weight:400">(เขียนสิ่งที่เห็นจริง เช่น เข้านอนหลัง 23.00 น. เกือบทุกคืน)</span></label>
-      <textarea id="amNote" style="min-height:64px" ${dis}>${esc(s.note)}</textarea>
-      <label>5.3 ผลการคัดกรอง *</label>
+      <label>5.3 ผลการคัดกรอง ${REQ()}</label>
       <div id="amScreenBox">${radios('screen', ASSESS.SCREEN.map(x => ({ v: x, label: x })), s.screen, (o, k) => k ? 'bad' : '', ro)}</div>
-      <label>5.4 การดำเนินการ (เลือกได้มากกว่า 1)</label>
-      <div class="choices">${ASSESS.ACTIONS.map(a => `<label><input type="checkbox" class="amAct" value="${esc(a)}" ${s.actions.indexOf(a) >= 0 ? 'checked' : ''} ${dis}><span>${esc(a)}</span></label>`).join('')}</div>
-      <input id="amRefer" value="${esc(s.referTo)}" placeholder="ส่งต่อ (ระบุ) เช่น ครูแนะแนว นักจิตวิทยา" style="margin-top:6px" ${dis}>
-      <label for="amGuide">5.5 แนวทางการพัฒนาผู้เรียนในการเป็นนักเรียนประจำ</label><textarea id="amGuide" style="min-height:64px" ${dis}>${esc(s.guidance)}</textarea>
-      <div class="hint">ข้อ 5.1 และ 5.2 เป็นข้อมูลส่วนตัวของนักเรียน จะไม่แสดงในรายงานสรุปที่พิมพ์</div>
+      <div id="amNoteSlotN"></div>
+      <div id="amRiskBox" class="riskbox hidden">
+        <label for="amSaid">5.1 สิ่งที่นักเรียนเล่า หรือขอความช่วยเหลือ ${OPT}</label><textarea id="amSaid" style="min-height:64px" ${dis}>${esc(s.said)}</textarea>
+        <div id="amNoteSlotR"></div>
+        <label>5.4 การดำเนินการ <span id="amActReq">${REQ()}</span> <span class="hint" style="font-weight:400">(เลือกได้มากกว่า 1)</span></label>
+        <div class="choices" id="amActBox">${ASSESS.ACTIONS.map(a => `<label><input type="checkbox" class="amAct" value="${esc(a)}" ${s.actions.indexOf(a) >= 0 ? 'checked' : ''} ${dis}><span>${esc(a)}</span></label>`).join('')}</div>
+        <input id="amRefer" value="${esc(s.referTo)}" placeholder="ส่งต่อ (ระบุ) เช่น ครูแนะแนว นักจิตวิทยา" style="margin-top:6px" ${dis}>
+        <div class="hint">🔒 ข้อ 5.1 และ 5.2 เป็นข้อมูลส่วนตัวของนักเรียน จะไม่แสดงในรายงานสรุปที่พิมพ์</div>
+      </div>
+      <div class="hint" id="amMoreHint" style="margin-top:6px">${ro ? '' : 'ถ้าเลือก "เสี่ยง" หรือ "มีปัญหา" จะมีช่องให้กรอกเพิ่ม'}</div>
+      <div id="amNoteWrap"><label for="amNote" id="amNoteLab"></label><textarea id="amNote" style="min-height:56px" ${dis}>${esc(s.note)}</textarea></div>
+      <label for="amGuide">5.5 แนวทางการพัฒนาผู้เรียนในการเป็นนักเรียนประจำ ${OPT}${ro ? '' : ' <span class="hint" style="font-weight:400">(แตะเพื่อเติมข้อความ หรือพิมพ์เองได้)</span>'}</label>
+      ${ro ? '' : `<div id="amChips">${GUIDE_CHIPS.map((c, k) => `<button type="button" class="chip" data-k="${k}" onclick="toggleChip(${k})">${esc(c)}</button>`).join('')}</div>`}
+      <textarea id="amGuide" style="min-height:56px;margin-top:6px" ${dis}>${esc(s.guidance)}</textarea>
     </div>
     <div id="amMsg" class="msg"></div>`;
     $('amBody').innerHTML = html;
     $('amBody').scrollTop = 0;
     fillHouseTeachers();
+    amScreenUI(); paintChips();
     const idx = st.students.findIndex(x => x.no === s.no);
     $('amSave').classList.toggle('hidden', ro);
     $('amNext').classList.toggle('hidden', ro || !nextTodo(s.no));
@@ -1329,10 +1393,16 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
     if (!e.target.closest || !e.target.closest('#amBody')) return;
     amDirty = true;
     const row = e.target.closest('.ritem, .hrow'); if (row) row.classList.remove('miss');
-    if (e.target.name === 'screen') $('amScreenBox').classList.remove('miss');
+    if (e.target.name === 'screen') { $('amScreenBox').classList.remove('miss'); amScreenUI(); }
+    if (e.target.classList.contains('amAct')) $('amActBox').classList.remove('miss');
     updateProgress();
   });
-  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#amBody')) amDirty = true; });
+  document.addEventListener('input', e => {
+    if (!e.target.closest || !e.target.closest('#amBody')) return;
+    amDirty = true;
+    if (e.target.id === 'amRefer') { e.target.classList.remove('miss'); updateProgress(); }
+    if (e.target.id === 'amGuide') paintChips();
+  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('am').classList.contains('hidden')) closeAssess(); });
 
   /* ครูประจำห้องนอน: แสดงเฉพาะครูของหอที่เลือก (จากชีต "ครูหอพัก") + ชื่อที่เคยพิมพ์ไว้ในหอนั้น · พิมพ์ชื่ออื่นได้ */
@@ -1361,10 +1431,11 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
   function getRatings() { let o = ''; for (let i = 0; i < A_N; i++) o += picked('r' + i) || '0'; return o; }
   function getHealth() { let o = ''; for (let k = 0; k < H_N; k++) o += picked('h' + k) || '0'; return o; }
   function updateProgress() {
-    const n = (getRatings().match(/[1-4]/g) || []).length + (getHealth().match(/[12]/g) || []).length + (picked('screen') ? 1 : 0);
-    const total = A_N + H_N + 1;
-    $('amProgress').textContent = `ตอบแล้ว ${n}/${total} ข้อ`;
-    $('amProgress').style.color = n === total ? 'var(--ok)' : '';
+    if (!st || !st.canEdit) { $('amProgress').textContent = 'ดูอย่างเดียว'; return; }
+    const n = missingIds().length + (referMissing() ? 1 : 0);
+    $('amProgress').innerHTML = n
+      ? `<b style="color:#b45309">ต้องกรอกอีก ${n} ข้อ</b> <a href="#" onclick="jumpMissing();return false">ไปข้อที่ยังไม่ได้ตอบ</a>`
+      : '<b style="color:var(--ok)">✓ กรอกครบแล้ว</b>';
   }
   function fillSec(si, v) {
     A_ITEMS.filter(it => it.sec === si).forEach(it => {
@@ -1386,13 +1457,10 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
     if (!amNo || !st.canEdit) return;
     const ratings = getRatings(), health = getHealth(), screen = picked('screen');
     document.querySelectorAll('#amBody .miss').forEach(el => el.classList.remove('miss'));
-    const miss = [];
-    for (let i = 0; i < A_N; i++) if (ratings[i] === '0') { miss.push('ri' + i); }
-    for (let k = 0; k < H_N; k++) if (health[k] === '0') { miss.push('hi' + k); }
-    if (!screen) miss.push('amScreenBox');
+    const miss = missingIds();
     if (miss.length && !force) {
       miss.forEach(id => $(id).classList.add('miss'));
-      if (!confirm(`ยังไม่ได้เลือก ${miss.length} ข้อ (ไฮไลต์สีเหลือง) ต้องการบันทึกไว้ก่อนหรือไม่?`)) {
+      if (!confirm(`ยังไม่ได้ตอบข้อที่ต้องกรอก ${miss.length} ข้อ (ไฮไลต์สีเหลือง) ต้องการบันทึกไว้ก่อนหรือไม่?`)) {
         $(miss[0]).scrollIntoView({ block: 'center', behavior: 'smooth' });
         return;
       }
