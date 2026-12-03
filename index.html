@@ -140,6 +140,55 @@
   #busyBox .bnote { color:#b45309; margin-top:6px; display:none; }
   @media (max-width:600px) { #busyBox { left:16px; right:16px; } }
   @media print { #topbar, #busyBox { display:none !important; } }
+
+  /* หน้าห้องแบบ 3 แท็บ: ① แบบบันทึก ② ภาพ ③ สรุปและส่งรายงาน */
+  .steptabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 16px; }
+  .steptab { background:#fff; border:2px solid var(--line); border-radius:12px; padding:10px 12px; text-align:left; cursor:pointer; font:inherit; color:inherit; }
+  .steptab b { display:block; color:#334155; }
+  .steptab span { display:block; font-size:13px; color:#64748b; margin-top:2px; }
+  .steptab .bar { height:6px; background:#e2e8f0; border-radius:3px; margin-top:6px; overflow:hidden; }
+  .steptab .bar i { display:block; height:100%; width:0; background:#f59e0b; transition:width .3s; }
+  .steptab.on { border-color:var(--main); background:var(--soft); }
+  .steptab.on b { color:var(--main); }
+  .steptab.done .bar i { background:var(--ok); }
+  .steptab.done b::after { content:' ✓'; color:var(--ok); }
+  @media (max-width:560px) { .steptab { padding:8px; } .steptab b { font-size:14px; } .steptab span { font-size:12px; } }
+  .bigbtn { font-size:18px; padding:14px 28px; }
+  .alist { margin-top:12px; border-top:1px solid var(--line); }
+  .arow { display:grid; grid-template-columns:40px 1fr auto; gap:10px; align-items:center; width:100%; padding:9px 4px; border:none; border-bottom:1px solid #eef2f7; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+  .arow:hover { background:#f8fafc; }
+  .arow .n { text-align:center; font-weight:700; color:#64748b; }
+  .sttag { font-size:13px; font-weight:700; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+  .sttag.d { background:#dcfce7; color:var(--ok); }
+  .sttag.p { background:#fef9c3; color:var(--warn); }
+  .sttag.w { background:#f1f5f9; color:#64748b; }
+  .sttag.r { background:#fee2e2; color:var(--err); }
+  .pgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:12px; }
+  .pcard { border:1px solid var(--line); border-radius:10px; padding:6px; background:#fff; }
+  .pcard.has { border-color:#86efac; }
+  .pimg { display:flex; align-items:center; justify-content:center; aspect-ratio:4/3; border-radius:6px; background:#e2e8f0; overflow:hidden; margin:0; font-weight:400; font-size:13px; color:#64748b; text-align:center; }
+  .pimg img { width:100%; height:100%; object-fit:cover; }
+  .pimg.no { background:#f8fafc; border:2px dashed #cbd5e1; color:#94a3b8; }
+  label.pimg { cursor:pointer; }
+  .pnm { font-size:14px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pnm b { color:var(--main); }
+  .pacts { display:flex; gap:10px; flex-wrap:wrap; margin-top:2px; }
+  .pacts .linkbtn { font-size:12px; }
+  .linkbtn.blue { color:var(--main); }
+  .cnt { background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; border-radius:8px; padding:8px 12px; margin-top:12px; font-size:15px; }
+  .cnt.over { background:#fff7ed; border-color:#fdba74; color:#c2410c; }
+  .warnbox { background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:8px; padding:8px 12px; font-size:14px; margin-top:10px; }
+  details.more { margin-top:8px; }
+  details.more summary { cursor:pointer; color:var(--main); font-size:14px; }
+  .steps { display:flex; align-items:stretch; gap:8px; margin-top:16px; }
+  .stp { flex:1; border:1px solid var(--line); border-radius:10px; padding:10px; text-align:center; background:#f8fafc; display:flex; flex-direction:column; gap:6px; }
+  .stp .sn { font-weight:700; color:var(--main); font-size:14px; }
+  .stp .btn { width:100%; }
+  .stp .hint { margin:0; font-size:13px; }
+  .arr { align-self:center; color:#94a3b8; font-size:22px; }
+  @media (max-width:600px) { .steps { flex-direction:column; } .arr { transform:rotate(90deg); } }
+  .msgdock { position:sticky; bottom:8px; z-index:5; }
+  @media (max-width:600px) { #edStatus { white-space:normal; } }
   @media (max-width:640px) { .ritem { grid-template-columns:26px 1fr; } .ritem .choices { grid-column:1 / -1; } .ritem .choices label { flex:1; } .ritem .choices span { width:100%; min-width:0; } .hrow { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -196,7 +245,7 @@
       <div><label>ชั้น / ห้อง</label><select id="classSel"><option value="">เลือกห้องเรียน</option></select></div>
       <div style="display:flex;align-items:flex-end"><button class="btn" style="width:100%" id="openBtn" onclick="openClass()">เปิดรายงานของห้อง</button></div>
     </div>
-    <div class="hint" id="pickHint">ครูที่ปรึกษาทุกท่านของห้องเปิดรายงานเดียวกันและกรอกร่วมกันได้ ภาพนักเรียนบันทึกทันทีที่อัปโหลด ส่วนข้อความต้องกด "บันทึกข้อความ"</div>
+    <div class="hint" id="pickHint">ครูที่ปรึกษาทุกท่านของห้องเปิดรายงานเดียวกันและกรอกร่วมกันได้ ภาพนักเรียนบันทึกทันทีที่อัปโหลด ส่วนข้อความในแท็บ ③ ต้องกด "บันทึกร่าง"</div>
     <div id="openMsg" class="msg"></div>
   </div>
 
@@ -215,20 +264,56 @@
       </div>
     </div>
 
-    <div class="card rptOnly">
-      <h2>ครูที่ปรึกษา (2–4 ท่าน)</h2>
+    <!-- แท็บของห้อง: ทำทีละเรื่อง -->
+    <div class="steptabs" role="tablist">
+      <button type="button" class="steptab on" id="stab1" role="tab" onclick="showStep(1)"><b>① แบบบันทึก</b><span id="stab1t"></span><div class="bar"><i id="stab1b"></i></div></button>
+      <button type="button" class="steptab" id="stab2" role="tab" onclick="showStep(2)"><b>② ภาพนักเรียน</b><span id="stab2t"></span><div class="bar"><i id="stab2b"></i></div></button>
+      <button type="button" class="steptab rptOnly" id="stab3" role="tab" onclick="showStep(3)"><b>③ สรุปและส่งรายงาน</b><span id="stab3t"></span><div class="bar"><i id="stab3b"></i></div></button>
+    </div>
+
+    <!-- ① แบบบันทึก -->
+    <div class="card" id="step1">
+      <h2>① แบบบันทึกการเยี่ยมหอพัก รายคน</h2>
+      <div class="row">
+        <button class="btn bigbtn" id="startBtn" onclick="startAssess()">▶ เริ่มกรอกแบบบันทึก</button>
+        <div class="hint" id="startHint" style="margin:0"></div>
+      </div>
+      <div style="margin-top:10px"><button id="assessLink" class="btn light small rptOnly" onclick="openReportLink(st && st.key, 'assess')">🖨 พิมพ์สรุปแบบบันทึกรายคน</button></div>
+      <div id="careBox" class="carebox hidden"></div>
+      <div id="assessList" class="alist"></div>
+    </div>
+
+    <!-- ② ภาพนักเรียน -->
+    <div class="card hidden" id="step2">
+      <h2>② ภาพการเยี่ยมหอพักของนักเรียน</h2>
+      <div class="row">
+        <label class="filebtn" id="bulkBtn">เลือกภาพหลายไฟล์พร้อมกัน
+          <input type="file" accept="image/*" multiple class="hidden" onchange="bulkPhotos(this)">
+        </label>
+        <label style="margin:0;font-weight:400;display:flex;gap:6px;align-items:center;width:auto">
+          <input type="checkbox" id="onlyMissing" style="width:auto" onchange="renderStudents()"> แสดงเฉพาะคนที่ยังไม่มีภาพ
+        </label>
+        <button id="addBtn" class="btn light small hidden" onclick="addStudent()">+ เพิ่มนักเรียน</button>
+      </div>
+      <details class="more"><summary>ⓘ วิธีตั้งชื่อไฟล์ให้จับคู่อัตโนมัติ</summary>
+        <div class="hint">ภาพบันทึกทันทีที่เลือก ครูแต่ละท่านแบ่งกันถ่ายได้ · ถ้าเลือกหลายภาพพร้อมกัน และตั้งชื่อไฟล์เป็นเลขประจำตัว (เช่น 6305.jpg) หรือเลขที่ (เช่น 5.jpg) ระบบจะจับคู่ให้ตรงคน ไม่เช่นนั้นจะเรียงลงคนที่ยังไม่มีภาพตามลำดับชื่อไฟล์</div>
+      </details>
+      <div id="students" class="pgrid"></div>
+      <div class="hint" id="photoHint" style="margin-top:8px">แตะภาพที่มีอยู่แล้วเพื่อเปลี่ยนภาพ</div>
+    </div>
+
+    <!-- ③ สรุปและส่งรายงาน -->
+    <div class="card hidden" id="step3">
+      <h2>③ สรุปและส่งรายงาน</h2>
+      <label>ครูที่ปรึกษา (2–4 ท่าน)</label>
       <div class="grid">
-        <div><label>ท่านที่ 1 *</label><input class="advisor" placeholder="ชื่อ-สกุล"></div>
-        <div><label>ท่านที่ 2 *</label><input class="advisor" placeholder="ชื่อ-สกุล"></div>
-        <div><label>ท่านที่ 3</label><input class="advisor" placeholder="(ถ้ามี)"></div>
-        <div><label>ท่านที่ 4</label><input class="advisor" placeholder="(ถ้ามี)"></div>
+        <div><input class="advisor" placeholder="ท่านที่ 1 * ชื่อ-สกุล"></div>
+        <div><input class="advisor" placeholder="ท่านที่ 2 * ชื่อ-สกุล"></div>
+        <div><input class="advisor" placeholder="ท่านที่ 3 (ถ้ามี)"></div>
+        <div><input class="advisor" placeholder="ท่านที่ 4 (ถ้ามี)"></div>
       </div>
       <div class="hint" id="meta-advisors"></div>
       <div id="cf-advisors"></div>
-    </div>
-
-    <div class="card rptOnly">
-      <h2>ส่วนสรุปการดำเนินงานเยี่ยมหอพักนักเรียน</h2>
       <label for="overview">1. ผลการดำเนินงานเยี่ยมหอพักนักเรียนในภาพรวม *</label>
       <textarea id="overview"></textarea>
       <div class="hint" id="meta-overview"></div><div id="cf-overview"></div>
@@ -238,58 +323,38 @@
       <label for="results">3. ผลการแก้ไขปัญหาที่ส่งผลต่อผู้เรียน</label>
       <textarea id="results"></textarea>
       <div class="hint" id="meta-results"></div><div id="cf-results"></div>
-      <div class="hint" id="lineBudget" style="margin-top:8px"></div>
-    </div>
-
-    <div class="card rptOnly">
-      <h2>ผู้ลงนาม</h2>
+      <div class="cnt" id="lineBudget"></div>
+      <div class="hint" style="margin-top:8px">ℹ ชื่อหัวหน้าระดับ รองผู้อำนวยการ และผู้อำนวยการ ระบบใส่ให้เอง ไม่ต้องกรอก</div>
       <div class="hint" id="signerNote" style="color:#b45309;font-weight:600"></div>
-      <div class="grid">
-        <div><label>ครูหัวหน้าระดับ</label><input id="headLevel" placeholder="ชื่อ-สกุล">
-          <div class="hint" id="meta-headLevel"></div><div id="cf-headLevel"></div></div>
-        <div><label>รองผู้อำนวยการกลุ่มบริหารกิจการนักเรียนและหอพัก</label><input id="deputy">
-          <div class="hint" id="deputyRankHint"></div>
-          <div class="hint" id="meta-deputy"></div><div id="cf-deputy"></div></div>
-        <div><label>ผู้อำนวยการ</label><input id="director" readonly style="background:#f1f5f9">
-          <div class="hint">ตั้งค่าโดยผู้ดูแลระบบ</div></div>
+      <details class="more" id="signDetails"><summary>แก้ไขชื่อผู้ลงนาม (ถ้าจำเป็น)</summary>
+        <div class="grid">
+          <div><label>ครูหัวหน้าระดับ</label><input id="headLevel" placeholder="ชื่อ-สกุล">
+            <div class="hint" id="meta-headLevel"></div><div id="cf-headLevel"></div></div>
+          <div><label>รองผู้อำนวยการกลุ่มบริหารกิจการนักเรียนและหอพัก</label><input id="deputy">
+            <div class="hint" id="deputyRankHint"></div>
+            <div class="hint" id="meta-deputy"></div><div id="cf-deputy"></div></div>
+          <div><label>ผู้อำนวยการ</label><input id="director" readonly style="background:#f1f5f9">
+            <div class="hint">ตั้งค่าโดยผู้ดูแลระบบ</div></div>
+        </div>
+      </details>
+      <div class="warnbox hidden" id="incompleteWarn"></div>
+      <div class="steps">
+        <div class="stp"><div class="sn">ขั้นที่ 1</div>
+          <button id="saveBtn" class="btn" onclick="saveText()">💾 บันทึกร่าง</button>
+          <div class="hint" id="dirtyNote">ยังแก้ไขได้ตลอด</div></div>
+        <div class="arr">➜</div>
+        <div class="stp"><div class="sn">ขั้นที่ 2</div>
+          <button id="reportLink" class="btn light" onclick="openReportLink(st && st.key)">👁 ตรวจดูรายงานก่อนส่ง</button>
+          <div class="hint">ดูหน้าตาจริง / สั่งพิมพ์</div></div>
+        <div class="arr">➜</div>
+        <div class="stp"><div class="sn">ขั้นที่ 3</div>
+          <button id="submitBtn" class="btn green" onclick="submit()">✅ ส่งรายงาน</button>
+          <button id="unsubmitBtn" class="btn light hidden" onclick="unsubmit()">ยกเลิกการส่งเพื่อแก้ไข</button>
+          <div class="hint" id="submitHint">ส่งถึงหัวหน้าระดับ</div></div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="statusbar">
-        <h2 style="margin:0">นักเรียน: แบบบันทึกการเยี่ยมและภาพ</h2>
-        <div class="row"><span class="pill part" id="assessCount"></span><span class="pill part" id="photoCount"></span></div>
-      </div>
-      <div class="hint"><b>แบบบันทึก:</b> กดปุ่ม "แบบบันทึก" ของนักเรียนแต่ละคน ครูที่ปรึกษาแบ่งกันกรอกได้ ระบบบันทึกเป็นรายคน</div>
-      <div class="hint"><b>ภาพ:</b> ภาพจะบันทึกทันทีที่เลือก ครูแต่ละท่านแบ่งกันถ่ายได้ ถ้าเลือกหลายภาพพร้อมกัน และตั้งชื่อไฟล์เป็นเลขประจำตัว (เช่น 6305.jpg) หรือเลขที่ (เช่น 5.jpg) ระบบจะจับคู่ให้ตรงคน ไม่เช่นนั้นจะเรียงลงคนที่ยังไม่มีภาพตามลำดับชื่อไฟล์</div>
-      <div class="row" style="margin-top:10px">
-        <label class="filebtn">เลือกภาพหลายไฟล์พร้อมกัน
-          <input type="file" accept="image/*" multiple class="hidden" onchange="bulkPhotos(this)">
-        </label>
-        <label style="margin:0;font-weight:400;display:flex;gap:6px;align-items:center;width:auto">
-          <input type="checkbox" id="onlyMissing" style="width:auto" onchange="renderStudents()"> แสดงเฉพาะคนที่ยังไม่มีภาพ
-        </label>
-        <button id="addBtn" class="btn light small hidden" onclick="addStudent()">+ เพิ่มนักเรียน</button>
-      </div>
-      <div id="careBox" class="carebox hidden"></div>
-      <div id="students" class="students"></div>
-    </div>
-
-    <div class="card sticky">
-      <div class="row" style="justify-content:space-between">
-        <div class="row rptOnly">
-          <button id="saveBtn" class="btn" onclick="saveText()">บันทึกข้อความ</button>
-          <span class="hint" id="dirtyNote"></span>
-        </div>
-        <div class="row">
-          <button id="reportLink" class="btn light small rptOnly" onclick="openReportLink(st && st.key)">ดูรายงาน / พิมพ์</button>
-          <button id="assessLink" class="btn light small rptOnly" onclick="openReportLink(st && st.key, 'assess')">พิมพ์สรุปแบบบันทึก</button>
-          <button id="submitBtn" class="btn green small rptOnly" onclick="submit()">ส่งรายงาน</button>
-          <button id="unsubmitBtn" class="btn light small hidden" onclick="unsubmit()">ยกเลิกการส่งเพื่อแก้ไข</button>
-        </div>
-      </div>
-      <div id="msg" class="msg"></div>
-    </div>
+    <div class="msgdock"><div id="msg" class="msg"></div></div>
   </div>
 </section>
 
@@ -314,7 +379,7 @@
   </div>
   <div id="levelBox">กำลังโหลด...</div>
 </section>
-  <div class="hint" style="text-align:center;margin-top:20px">เวอร์ชัน <span id="verText">2569-12-01.6</span> · ล็อกอินด้วยอีเมล</div>
+  <div class="hint" style="text-align:center;margin-top:20px">เวอร์ชัน <span id="verText">2569-12-01.6</span> · ล็อกอินด้วยอีเมล · หน้าห้องแบบ 3 แท็บ</div>
 <!-- ===== แบบบันทึกการเยี่ยมหอพักนักเรียน (รายบุคคล) ===== -->
 <div id="am" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="amTitle">
   <div class="mpanel">
@@ -414,7 +479,7 @@
   const BUSY_LABEL = {
     openReport: a => `กำลังเปิดรายงาน ม.${a[2]}/${a[3]}…`,
     getState: () => 'กำลังโหลดข้อมูลล่าสุด…',
-    saveFields: () => 'กำลังบันทึกข้อความ…',
+    saveFields: () => 'กำลังบันทึกร่าง…',
     saveAssessment: () => 'กำลังบันทึกแบบบันทึก…',
     submitReport: () => 'กำลังส่งรายงาน…',
     unsubmitReport: () => 'กำลังยกเลิกการส่ง…',
@@ -463,7 +528,12 @@
     const p = n => String(n).padStart(2, '0');
     return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear() + 543} ${p(d.getHours())}:${p(d.getMinutes())}`;
   }
-  function showMsg(id, type, html) { const m = $(id); m.className = 'msg ' + type; m.innerHTML = html; }
+  // ข้อความแจ้งผลสำเร็จด้านล่างจอ ซ่อนเองหลัง 6 วินาที (ไม่บังรายชื่อ)
+  let msgTimer = null;
+  function showMsg(id, type, html) {
+    const m = $(id); m.className = 'msg ' + type; m.innerHTML = html;
+    if (id === 'msg') { clearTimeout(msgTimer); if (type === 'ok') msgTimer = setTimeout(() => { if (m.innerHTML === html) clearMsg('msg'); }, 6000); }
+  }
   function clearMsg(id) { $(id).className = 'msg'; $(id).innerHTML = ''; }
 
   function showTab(t) {
@@ -615,7 +685,7 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
       els.forEach(el => el.classList.toggle('dirty', isDirty(f)));
     });
     const n = dirtyFields().length;
-    $('dirtyNote').textContent = n ? `มีข้อความที่ยังไม่บันทึก ${n} ส่วน` : 'บันทึกข้อความครบแล้ว';
+    $('dirtyNote').textContent = n ? `มีข้อความที่ยังไม่บันทึก ${n} ส่วน` : 'บันทึกแล้ว · ยังแก้ไขได้ตลอด';
     $('dirtyNote').style.color = n ? '#b45309' : '';
   }
   document.addEventListener('input', e => { if (st && e.target.closest('#editor')) markDirty(); });
@@ -647,6 +717,7 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
     const sp = s.signers.campus === 'suphan';
     $('headLevel').placeholder = sp ? 'กรุณากรอกชื่อหัวหน้าระดับ (จภ.สุพรรณบุรี)' : 'ชื่อ-สกุล';
     $('signerNote').textContent = sp ? 'ห้องนี้เป็นนักเรียน จภ.สุพรรณบุรี: ใช้ผู้ลงนามของโรงเรียนสุพรรณบุรี กรุณากรอกชื่อหัวหน้าระดับเอง' : '';
+    if (sp) $('signDetails').open = true;
     $('deputyRankHint').textContent = s.signers.deputyRank ? `ยศ "${s.signers.deputyRank}" จะขึ้นในรายงานให้เอง ไม่ต้องพิมพ์` : '';
     $('edTitle').textContent = `รายงานชั้นมัธยมศึกษาปีที่ ${s.level}/${s.room} ภาคเรียนที่ ${s.semester} ปีการศึกษา ${s.year}`;
     $('edUpdated').textContent = s.updatedBy ? `แก้ไขล่าสุดโดย ${who(s.updatedBy)} เมื่อ ${s.updatedAt}` : '';
@@ -665,7 +736,7 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
     if (!s.dormOnly) $('unsubmitBtn').classList.toggle('hidden', !sent || !s.canEdit);
     document.querySelectorAll('#editor input, #editor textarea').forEach(el => { if (el.id !== 'director') el.readOnly = ro; });
     ['saveBtn', 'submitBtn', 'unsubmitBtn'].forEach(id => $(id).disabled = ro);
-    document.querySelector('#editor .filebtn').classList.toggle('hidden', ro);
+    $('bulkBtn').classList.toggle('hidden', ro);
     renderMeta();
     renderStudents();
     markDirty();
@@ -691,11 +762,11 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
     const nAdv = getVal('advisors').length;
     const max = LINE_BUDGET[nAdv > 3 ? 4 : 3], left = max - used, el = $('lineBudget');
     if (left >= 0) {
-      el.style.color = '';
-      el.textContent = `ข้อ 1–3 ใช้ไปประมาณ ${used}/${max} บรรทัด · ยังเขียนได้อีกประมาณ ${left} บรรทัด ลายเซ็นจึงจะอยู่หน้าแรกของรายงาน`;
+      el.className = 'cnt';
+      el.innerHTML = `📏 เหลือพื้นที่อีกประมาณ <b>${left} บรรทัด</b> <span class="hint">(ถ้าเขียนเกิน ลายเซ็นจะเลื่อนไปหน้า 2)</span>`;
     } else {
-      el.style.color = '#c2410c';
-      el.textContent = `ข้อ 1–3 เกินไปประมาณ ${-left} บรรทัด ลายเซ็นทั้งชุดจะขึ้นหน้า 2 ของรายงาน (ยังพิมพ์ต่อได้ ถ้าต้องการให้ลายเซ็นอยู่หน้าแรก ให้กระชับข้อความลง)`;
+      el.className = 'cnt over';
+      el.innerHTML = `📏 เกินไปประมาณ <b>${-left} บรรทัด</b> ลายเซ็นจะเลื่อนไปหน้า 2 ของรายงาน <span class="hint">(ยังพิมพ์ต่อได้ ถ้าต้องการให้ลายเซ็นอยู่หน้าแรก ให้กระชับข้อความลง)</span>`;
     }
   }
   document.addEventListener('input', e => {
@@ -718,6 +789,7 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
       FIELDS.forEach(f => $('cf-' + f).innerHTML = '');
       clearMsg('msg');
       applyState(s, true);
+      showStep(1);
       $('editor').classList.remove('hidden');
       clearMsg('openMsg');
       $('editor').scrollIntoView({ behavior: 'smooth' });
@@ -797,12 +869,13 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
       loadThumbs(keepThumbs(r.state)); applyState(r.state, false);
       r.conflicts.forEach(showConflict);
       if (r.conflicts.length) showMsg('msg', 'err', 'บางส่วนยังไม่ได้บันทึก เพราะมีครูท่านอื่นแก้ไขไปแล้ว กรุณาเลือกว่าจะใช้ข้อความไหน');
-      else showMsg('msg', 'ok', 'บันทึกข้อความเรียบร้อย');
+      else showMsg('msg', 'ok', 'บันทึกร่างเรียบร้อย');
     } catch (e) { showMsg('msg', 'err', esc(e.message || e)); }
     finally { busy = false; $('saveBtn').disabled = false; }
   }
 
   function showConflict(c) {
+    if (c.field === 'headLevel' || c.field === 'deputy') $('signDetails').open = true;
     const theirs = Array.isArray(c.value) ? c.value.join(', ') : c.value;
     $('cf-' + c.field).innerHTML = `<div class="conflict">
       <b>${esc(who(c.by))}</b> แก้ไข${esc(FIELD_NAMES[c.field])}ไปแล้วเมื่อ ${esc(c.at)} ข้อความของท่านนั้นคือ:
@@ -858,37 +931,95 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
       }).join('');
   }
 
-  /* ---------- นักเรียน + ภาพ ---------- */
+  /* ---------- หน้าห้องแบบ 3 แท็บ: ① แบบบันทึก ② ภาพ ③ สรุปและส่งรายงาน ---------- */
+  let curStep = 1;
+  function showStep(n) {
+    if (n === 3 && st && st.dormOnly) n = 1;   // ครูหอพักไม่เห็นส่วนสรุปของห้อง
+    curStep = n;
+    [1, 2, 3].forEach(k => {
+      $('step' + k).classList.toggle('hidden', k !== n);
+      $('stab' + k).classList.toggle('on', k === n);
+      $('stab' + k).setAttribute('aria-selected', k === n ? 'true' : 'false');
+    });
+    if (n === 3) updateLineBudget();
+  }
+  function setTab(k, text, done, total, ok) {
+    $('stab' + k + 't').textContent = text;
+    $('stab' + k + 'b').style.width = Math.round(100 * done / Math.max(1, total)) + '%';
+    $('stab' + k).classList.toggle('done', !!ok);
+  }
+  function updateTabs() {
+    const list = st.students, n = list.length;
+    const full = list.filter(assessDone).length, pics = list.filter(s => s.fileId).length;
+    const sent = st.status === 'ส่งแล้ว', wrote = !!String(st.fields.overview || '').trim();
+    setTab(1, `กรอกครบแล้ว ${full}/${n} คน`, full, n, n && full === n);
+    setTab(2, `มีภาพแล้ว ${pics}/${n} คน`, pics, n, n && pics === n);
+    setTab(3, sent ? 'ส่งรายงานแล้ว' : wrote ? 'เขียนสรุปแล้ว · ยังไม่ส่ง' : 'ยังไม่ได้เขียนสรุป', sent ? 2 : wrote ? 1 : 0, 2, sent);
+    // ปุ่มเริ่มกรอก: เปิดคนแรกที่ยังกรอกไม่ครบ
+    const todo = list.find(s => !assessDone(s));
+    const b = $('startBtn'), h = $('startHint');
+    b.disabled = !n;
+    if (!n) { b.textContent = '▶ เริ่มกรอกแบบบันทึก'; h.textContent = 'ยังไม่มีรายชื่อนักเรียนในห้องนี้'; }
+    else if (!st.canEdit) { b.textContent = '▶ ดูแบบบันทึก'; h.textContent = 'ดูอย่างเดียว · กดที่ชื่อเพื่อดูแบบบันทึกของนักเรียนแต่ละคน'; }
+    else if (todo) {
+      b.textContent = full ? '▶ กรอกแบบบันทึกต่อ' : '▶ เริ่มกรอกแบบบันทึก';
+      h.innerHTML = `เริ่มที่คนแรกที่ยังกรอกไม่ครบ (เลขที่ ${esc(todo.no)})<br>กด "บันทึก และคนถัดไป" ระบบข้ามคนที่กรอกครบแล้วให้เอง`;
+    } else { b.textContent = '✓ กรอกครบแล้ว · เปิดดู'; h.textContent = 'กรอกแบบบันทึกครบทุกคนแล้ว กดที่ชื่อเพื่อเปิดดูหรือแก้ไข'; }
+    // คำเตือนก่อนส่ง
+    const parts = [];
+    if (n - full) parts.push(`ยังกรอกแบบบันทึกไม่ครบ ${n - full} คน`);
+    if (n - pics) parts.push(`ยังไม่มีภาพ ${n - pics} คน`);
+    $('incompleteWarn').classList.toggle('hidden', !parts.length || sent || !st.canEdit);
+    $('incompleteWarn').textContent = '⚠ ' + parts.join(' และ ') + ' — ส่งรายงานได้ แต่แนะนำให้ทำให้ครบก่อน';
+    $('submitHint').textContent = sent ? `ส่งแล้ว โดย ${who(st.submittedBy)} ${st.submittedAt}` : 'ส่งถึงหัวหน้าระดับ';
+    if (st.dormOnly && curStep === 3) showStep(1);
+  }
+  function startAssess() {
+    if (!st || !st.students.length) return;
+    openAssess((st.students.find(s => !assessDone(s)) || st.students[0]).no);
+  }
+  // คนถัดไปที่ยังกรอกไม่ครบ (ต่อจากคนปัจจุบัน แล้ววนกลับไปต้นรายชื่อ) · ไม่มีแล้ว = null
+  function nextTodo(no) {
+    const L = st.students, i = L.findIndex(x => String(x.no) === String(no));
+    for (let k = 1; k < L.length; k++) { const s = L[(i + k) % L.length]; if (!assessDone(s)) return s; }
+    return null;
+  }
+
+  /* ---------- รายชื่อ (แท็บ ①) + ภาพ (แท็บ ②) ---------- */
+  function stTag(s) {
+    const n = ((s.ratings || '').match(/[1-4]/g) || []).length;
+    const risk = st.canEdit && (s.screen === 'เสี่ยง' || s.screen === 'มีปัญหา');   // ผลคัดกรองเห็นเฉพาะครูที่ปรึกษาของห้อง
+    if (assessDone(s)) return `<span class="sttag ${risk ? 'r' : 'd'}">✓ กรอกครบ${risk ? ' · ' + esc(s.screen) : ''}</span>`;
+    if (hasAssess(s)) return `<span class="sttag p">กรอกแล้ว ${n}/${A_N} ข้อ</span>`;
+    return '<span class="sttag w">ยังไม่กรอก</span>';
+  }
   function renderStudents() {
     if (!st) return;
     const list = st.students;
-    const done = list.filter(s => s.fileId).length;
-    $('photoCount').textContent = `มีภาพแล้ว ${done}/${list.length} คน`;
-    $('photoCount').className = 'pill ' + (list.length && done === list.length ? 'done' : 'part');
-    const ad = list.filter(hasAssess).length, risk = list.filter(s => s.screen === 'เสี่ยง' || s.screen === 'มีปัญหา').length;
-    $('assessCount').textContent = `แบบบันทึก ${ad}/${list.length} คน` + (risk ? ` · เสี่ยง/มีปัญหา ${risk}` : '');
-    $('assessCount').className = 'pill ' + (list.length && ad === list.length ? 'done' : 'part');
+    updateTabs();
     renderCare();
+    $('assessList').innerHTML = list.map(s => `<button type="button" class="arow" onclick="openAssess('${esc(s.no)}')">
+        <span class="n">${esc(s.no)}</span><span>${esc(s.name)}${s.dorm ? ` <span class="hint">· หอ${esc(s.dorm)}</span>` : ''}</span>${stTag(s)}</button>`).join('')
+      || '<div class="hint">ไม่มีรายชื่อนักเรียน</div>';
     const only = $('onlyMissing').checked;
     $('students').innerHTML = list.filter(s => !only || !s.fileId).map(s => {
       const up = uploading[s.no];
-      const info = [s.sid && 'เลขประจำตัว ' + s.sid, s.dorm && 'หอ' + s.dorm].filter(Boolean).join(' · ');
-      const by = s.fileId ? `ภาพโดย ${who(s.by)} ${s.at}` : '';
-      return `<div class="stu ${s.fileId ? 'has' : ''}">
-        <div class="no">${esc(s.no)}</div>
-        <div>
-          <input value="${esc(s.name)}" placeholder="ชื่อ-สกุลนักเรียน" data-no="${esc(s.no)}" onchange="renameStudent(this)" ${st.canEdit ? '' : 'readonly'}>
-          <div class="hint">${esc(info)}${info && by ? ' · ' : ''}${esc(by)}</div>
-        </div>
-        <div class="acts">${assessBtn(s)}${st.canEdit ? `
-          <label class="filebtn">${up ? 'กำลังอัปโหลด...' : s.fileId ? 'เปลี่ยนภาพ' : 'เลือกภาพ'}
-            <input type="file" accept="image/*" class="hidden" ${up ? 'disabled' : ''} onchange="pickPhoto('${esc(s.no)}', this)"></label>
-          ${s.fileId ? `<button class="linkbtn" onclick="removePhoto('${esc(s.no)}')">ลบภาพ</button>` : ''}` : ''}
-          ${IS_ADMIN ? `<button class="linkbtn" onclick="removeStudent('${esc(s.no)}')">ลบรายชื่อ</button>` : ''}
-        </div>
-        ${s.thumb ? `<img src="${s.thumb}" alt="">` : s.fileId ? '<div class="ph">มีภาพ</div>' : '<div class="ph">ไม่มีภาพ</div>'}
-      </div>`;
+      const inner = up ? 'กำลังอัปโหลด…' : s.thumb ? `<img src="${esc(s.thumb)}" alt="">` : s.fileId ? 'มีภาพ' : st.canEdit ? '+ แตะเพื่อเลือกภาพ' : 'ไม่มีภาพ';
+      const cls = 'pimg' + (s.fileId || up ? '' : ' no');
+      const pic = st.canEdit
+        ? `<label class="${cls}" title="${s.fileId ? 'แตะเพื่อเปลี่ยนภาพ' : 'แตะเพื่อเลือกภาพ'}">${inner}
+            <input type="file" accept="image/*" class="hidden" ${up ? 'disabled' : ''} onchange="pickPhoto('${esc(s.no)}', this)"></label>`
+        : `<div class="${cls}">${inner}</div>`;
+      const acts = [];
+      if (st.canEdit && s.fileId && !up) acts.push(`<button class="linkbtn" onclick="removePhoto('${esc(s.no)}')">ลบภาพ</button>`);
+      if (st.canEdit) acts.push(`<button class="linkbtn blue" onclick="renameStudent('${esc(s.no)}')">แก้ชื่อ</button>`);
+      if (IS_ADMIN) acts.push(`<button class="linkbtn" onclick="removeStudent('${esc(s.no)}')">ลบรายชื่อ</button>`);
+      const by = s.fileId ? ` · ภาพโดย ${who(s.by)} ${s.at}` : '';
+      return `<div class="pcard ${s.fileId ? 'has' : ''}">${pic}
+        <div class="pnm" title="${esc(s.name + by)}"><b>${esc(s.no)}.</b> ${esc(s.name)}</div>
+        ${acts.length ? `<div class="pacts">${acts.join('')}</div>` : ''}</div>`;
     }).join('') || '<div class="hint">ไม่มีรายการ</div>';
+    $('photoHint').classList.toggle('hidden', !st.canEdit);
   }
 
   function resizeImage(file, max, q) {
@@ -978,8 +1109,11 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
     try { applyState(await run('removeStudentPhoto', st.key, no), false); }
     catch (e) { showMsg('msg', 'err', esc(e.message || e)); }
   }
-  async function renameStudent(el) {
-    try { applyState(await run('saveStudent', st.key, el.dataset.no, { name: el.value }), false); }
+  async function renameStudent(no) {
+    const s = st.students.find(x => String(x.no) === String(no)); if (!s) return;
+    const name = prompt('แก้ไขชื่อ-สกุลนักเรียนเลขที่ ' + no, s.name);
+    if (name == null || !name.trim() || name.trim() === s.name) return;
+    try { applyState(await run('saveStudent', st.key, no, { name: name.trim() }), false); }
     catch (e) { showMsg('msg', 'err', esc(e.message || e)); }
   }
   async function addStudent() {
@@ -996,9 +1130,11 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
 
   /* ---------- ส่งรายงาน ---------- */
   async function submit() {
-    if (dirtyFields().length) return showMsg('msg', 'err', 'มีข้อความที่ยังไม่บันทึก กรุณากด "บันทึกข้อความ" ก่อนส่ง');
-    const miss = st.students.filter(s => !s.fileId).length;
-    if (!confirm(miss ? `ยังมีนักเรียน ${miss} คนที่ไม่มีภาพ ต้องการส่งรายงานหรือไม่?` : 'ยืนยันส่งรายงานของห้องนี้?')) return;
+    if (dirtyFields().length) return showMsg('msg', 'err', 'มีข้อความที่ยังไม่บันทึก กรุณากด "💾 บันทึกร่าง" ก่อนส่ง');
+    const noPic = st.students.filter(s => !s.fileId).length, noAs = st.students.filter(s => !assessDone(s)).length, parts = [];
+    if (noAs) parts.push(`ยังกรอกแบบบันทึกไม่ครบ ${noAs} คน`);
+    if (noPic) parts.push(`ยังไม่มีภาพ ${noPic} คน`);
+    if (!confirm(parts.length ? parts.join(' และ ') + ' ต้องการส่งรายงานหรือไม่?' : 'ยืนยันส่งรายงานของห้องนี้?')) return;
     try { applyState(await run('submitReport', st.key), false); showMsg('msg', 'ok', 'ส่งรายงานเรียบร้อย'); }
     catch (e) { showMsg('msg', 'err', esc(e.message || e)); }
   }
@@ -1183,7 +1319,7 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
     fillHouseTeachers();
     const idx = st.students.findIndex(x => x.no === s.no);
     $('amSave').classList.toggle('hidden', ro);
-    $('amNext').classList.toggle('hidden', ro || idx >= st.students.length - 1);
+    $('amNext').classList.toggle('hidden', ro || !nextTodo(s.no));
     $('am').classList.remove('hidden');
     document.body.style.overflow = 'hidden';
     updateProgress();
@@ -1283,15 +1419,16 @@ document.getElementById('nt').style.display=s>=12?'block':'none';}p();setInterva
       mergeStudent(r.student, r.updatedBy, r.updatedAt);
       amDirty = false;
       const idx = st.students.findIndex(x => String(x.no) === String(amNo));
-      if (goNext && idx >= 0 && idx < st.students.length - 1) {
+      const nx = goNext && idx >= 0 ? nextTodo(amNo) : null;   // ข้ามคนที่กรอกครบแล้ว
+      if (nx) {
         const prev = st.students[idx];
-        openAssess(st.students[idx + 1].no);
+        openAssess(nx.no);
         // ใช้ห้องนอน/ครูประจำห้องนอน/วันที่ ของคนก่อนหน้าเป็นค่าเริ่มต้น ถ้าคนถัดไปยังว่าง
         // ครูประจำห้องนอนใช้ต่อเฉพาะเมื่ออยู่หอเดียวกัน
         if (!$('amHT').value && prev.houseTeacher && dormKey(prev.dorm) === dormKey($('amDorm').value)) $('amHT').value = prev.houseTeacher;
-        if (prev.visitDate && !st.students[idx + 1].visitDate) $('amDate').value = prev.visitDate;
+        if (prev.visitDate && !nx.visitDate) $('amDate').value = prev.visitDate;
         showMsg('amMsg', 'ok', `บันทึกเลขที่ ${esc(prev.no)} แล้ว`);
-      } else { closeAssess(true); showMsg('msg', 'ok', 'บันทึกแบบบันทึกเรียบร้อย'); }
+      } else { closeAssess(true); showMsg('msg', 'ok', goNext && st.students.every(assessDone) ? 'บันทึกแล้ว · กรอกแบบบันทึกครบทุกคนแล้ว ✓' : 'บันทึกแบบบันทึกเรียบร้อย'); }
     } catch (e) { showMsg('amMsg', 'err', esc(e.message || e)); }
     finally { $('amSave').disabled = $('amNext').disabled = false; }
   }
