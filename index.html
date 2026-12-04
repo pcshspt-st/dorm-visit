@@ -7,6 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>ระบบรายงานการเยี่ยมหอพักนักเรียน</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root { --main:#1e40af; --soft:#eff6ff; --line:#cbd5e1; --ok:#15803d; --err:#b91c1c; --warn:#854d0e; }
   * { box-sizing:border-box; }
@@ -199,6 +200,60 @@
   .msgdock { position:sticky; bottom:8px; z-index:5; }
   @media (max-width:600px) { #edStatus { white-space:normal; } }
   @media (max-width:640px) { .ritem { grid-template-columns:26px 1fr; } .ritem .choices { grid-column:1 / -1; } .ritem .choices label { flex:1; } .ritem .choices span { width:100%; min-width:0; } .hrow { grid-template-columns:1fr; } }
+  /* ===== ธีม DD-CARE: ป๊อปแคนดี้ (เฉพาะหน้าจอ ตอนพิมพ์ใช้หน้าตาเดิม) ===== */
+  @media screen {
+    :root { --main:#1A1033; --soft:#FFF5E6; --line:#E2D6C4; --pink:#FF8A65; --ink:#1A1033; --dd-bd:3px solid #1A1033; }
+    body { font-family:'IBM Plex Sans Thai','Sarabun',sans-serif; background:#FFF5E6; color:#1A1033; }
+    a { color:#5A1E8C; }
+    header { background:var(--pink); color:var(--ink); border:var(--dd-bd); border-radius:26px; box-shadow:6px 6px 0 var(--ink);
+             width:calc(100% - 32px); max-width:900px; margin:20px auto 4px; padding:18px 20px; }
+    header h1 { font-family:Mitr,'IBM Plex Sans Thai',sans-serif; font-weight:600; font-size:24px; line-height:1.3; }
+    header h1::before { content:'DD-CARE'; display:block; width:max-content; margin:0 auto 6px; font-size:12px; font-weight:600; padding:1px 10px; border-radius:9px; background:#FFD23F; border:2px solid var(--ink); }
+    header p { opacity:1; font-weight:500; }
+    #logoutBtn { background:#fff !important; color:var(--ink) !important; border:2px solid var(--ink) !important; font-weight:600 !important; }
+    .tabs button { border:3px solid var(--ink); color:var(--ink); font-weight:600; }
+    .tabs button.active { background:var(--ink); color:#fff; }
+    .card { border:var(--dd-bd); border-radius:22px; box-shadow:none; }
+    .card h2, .mhead h2 { font-family:Mitr,'IBM Plex Sans Thai',sans-serif; font-weight:600; color:var(--ink); }
+    input, select, textarea { border:2px solid var(--ink); border-radius:12px; }
+    input.dirty, textarea.dirty { border-color:#d97706; background:#fffbeb; }
+    .btn { background:var(--pink); color:var(--ink); border:var(--dd-bd); border-radius:14px; box-shadow:3px 3px 0 var(--ink); font-weight:700; }
+    .btn.light { background:#fff; color:var(--ink); border:2px solid var(--ink); box-shadow:none; }
+    .btn.green { background:#15803d; color:#fff; }
+    .filebtn, .abtn { background:#fff; color:var(--ink); border:2px solid var(--ink); border-radius:12px; }
+    .abtn.done { background:#dcfce7; color:#15803d; border-color:#15803d; }
+    .abtn.part { background:#fef9c3; color:#854d0e; border-color:#854d0e; }
+    .linkbtn.blue { color:#5A1E8C; }
+    .msg.info { background:#FFF1C2; color:var(--ink); }
+    .steptab { border:var(--dd-bd); border-radius:16px; }
+    .steptab b { color:var(--ink); }
+    .steptab span { color:#4F4560; }
+    .steptab .bar { height:10px; background:#FFF5E6; border:2px solid var(--ink); }
+    .steptab.on { background:var(--pink); border-color:var(--ink); }
+    .steptab.on b { color:var(--ink); }
+    .steptab.on span { color:var(--ink); }
+    .stat { border:var(--dd-bd); border-radius:18px; box-shadow:none; }
+    .stat b { font-family:Mitr,'IBM Plex Sans Thai',sans-serif; color:var(--ink); }
+    .campus-title { color:var(--ink); border-bottom-color:var(--pink); font-family:Mitr,'IBM Plex Sans Thai',sans-serif; }
+    th { background:#FFF5E6; }
+    .arow:hover { background:#FFF1C2; }
+    .pcard { border:2px solid var(--ink); border-radius:14px; }
+    .pcard.has { border-color:#15803d; }
+    .pnm b { color:var(--ink); }
+    .stp { background:#FFF5E6; border:2px solid var(--ink); border-radius:14px; }
+    .stp .sn { color:var(--ink); }
+    .mpanel { border:var(--dd-bd); box-shadow:8px 8px 0 var(--ink); border-radius:20px; }
+    .mhead, .mfoot { border-color:var(--line); }
+    .asec-head { background:#FFF5E6; border:2px solid var(--ink); border-radius:12px; }
+    .asec-head h3 { color:var(--ink); font-family:Mitr,'IBM Plex Sans Thai',sans-serif; font-weight:600; }
+    .choices span { border:2px solid #B9AFC8; border-radius:9px; color:var(--ink); }
+    .choices input:focus-visible + span { outline:3px solid var(--pink); }
+    .chip { border-color:var(--ink); color:var(--ink); }
+    .chip.on { background:#FFE0EA; }
+    #topbar::before { background:var(--pink); }
+    #busyBox { border:var(--dd-bd); border-left:6px solid var(--pink); border-radius:14px; }
+    #busyBox .bl { color:var(--ink); }
+  }
 </style>
 </head>
 <body>
